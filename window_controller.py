@@ -68,15 +68,15 @@ class WindowController:
             print("Waiting for first frame...")
             time.sleep(0.1)
             frame = self.get_latest_frame()
-        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
         if not self.width or not self.height:
             self.width = frame.shape[1]
             self.height = frame.shape[0]
 
         if array:
-            return frame_rgb
+            return frame
 
-        return Image.fromarray(frame_rgb)
+        return Image.fromarray(frame)
 
     def touch_down(self, x, y, pointer_id=1):
         self.scrcpy_client.control.touch(int(x), int(y), scrcpy.ACTION_DOWN, pointer_id)

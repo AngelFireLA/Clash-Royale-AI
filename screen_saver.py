@@ -31,8 +31,7 @@ class Partie:
         self.tours_rouge = 3
         self.pv_tours_rouge = {0: 1512, 1: 1512, 2: 2568}
         self.pv_tours_bleu = {3: 2352, 4: 2352, 5: 3768}
-        self.position_tours_bleu = {3: (133, 654), 4: (422, 654), 5: (274, 713)}
-        self.position_tours_rouge = [(133, 242), (422, 242), (274, 161)]
+        self.position_tours_bleu = {3: (260, 1150), 4: (820, 1150), 5: (550, 1320)}
         self.elixir_timer_bleu = None
         self.elixir_timer_rouge = None
         self.chrono = None
@@ -59,7 +58,7 @@ def find_image_in_screenshot(template, screenshot, return_coords=False, threshol
 
 
 def get_side(x):
-    if x < 960:
+    if x < 540:
         return "left"
     else:
         return "right"
@@ -88,10 +87,10 @@ def get_elixir():
     color_tolerance = 20
 
     # Define the list of x-coordinates to check
-    x_coordinates = [183, 222, 261, 300, 339, 378, 417, 456, 495, 534]
-    coordinates_to_check = [(x - 182, 993 - 980) for x in x_coordinates]
+    x_coordinates = [325, 401, 475, 551, 627, 701, 776, 851, 926, 1000]
+    coordinates_to_check = [(x-240, 1870-1060) for x in x_coordinates]
     # Capture the screen once
-    screen = controller.screenshot()[980:1000, 182:550]
+    screen = controller.screenshot()[240:1060, 1841:1908]
 
     def is_empty_square(px_color):
         for i in range(3):
@@ -723,7 +722,7 @@ def start():
 
         # 2 screenshot
         elif keyboard.is_pressed('é'):  # 2
-            ss_mode = "multiple"
+            ss_mode = "single"
             if ss_mode == "single":
                 current_date = current_time()
 
