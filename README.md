@@ -1,44 +1,52 @@
+[![English](https://img.shields.io/badge/lang-English-blue)](README.md)
+[![Français](https://img.shields.io/badge/lang-Fran%C3%A7ais-lightgrey)](README.fr.md)
+
 # Clash-Royale-AI
-A clash royale bot that can play in training camp using computer vision
 
-This is a Clash Royale AI that can know what's happening in a game only using live screenshots of the game and use that to play.
-Works only in arena 1
+A bot that plays Clash Royale by itself, only from what's on the screen. It reads the game from screenshots (cards in hand, elixir, tower health, troops on the field), then picks a card and places it.
 
-How to use :
-- Install LDPlayer 9 emulator
-- Hide the side bar
-- launch clash royale and stay on the main menu
-- keep the LDplayer window open and launch screen_saver.py
-- when you see "Ready" in the console press on 3 (" or #) and it should automatically start a battle against the training camp and continue automatically until the end of the battle.
+It was my first big computer vision project (started in 2023). It only knows arena 1: it can start a training camp battle and play it to the end, and on a new account it cleared arena 1 by itself, pretty easily since nearly all opponents there are bots.
 
+## How it reads the game
 
+- **Troops on the field:** a YOLO model trained on screenshots I annotated myself, mixed with public Roboflow datasets that I adapted and combined. 144 classes, with separate classes for my troops and the enemy's.
+- **Cards in hand:** template matching against the card icons in `images/cards`.
+- **Elixir:** counted from the pixels of the elixir bar.
+- **Tower health:** OCR with EasyOCR, then cleaned up, since OCR mixes up characters and a tower's health can only go down.
+- **Menus and buttons:** template matching too.
 
-### Note (English) :
-**English Version:**
+The first version made a decision every 2.5 seconds. Faster screen capture, OCR running in parallel and preloaded card images got it to about 6 per second.
 
-Hello there ! If you're interested in this project or any of my other projects, please read this message :
+## How it decides
 
-I'm here to invite you to AngelFire's Stuff, my personal Discord server. Here I will share all kinds of projects I'm working on, may it be programming, statistics (I love numbers, graphs, sheets, etc.), and some writing projects (so get ready to read !). If you enjoy devlogs or just following how projects develop, you'll find plenty to explore here. You can choose which topics interest you and pick roles to receive notifications or access channels—nothing is forced upon you !
+No machine learning here: the strategy is a list of rules I first wrote down in `strategie.txt` (in French), then coded.
 
-Our community is bilingual, welcoming both English and French speakers. I do my best to post every important message in both languages, though sometimes there might be a slight delay. Even if my projects don't catch your interest, you're more than welcome to share your own work, get feedback, or just chat with others who share your passions, the goal is to bring together people who share the same passions !
+- If an enemy troop crosses the bridge, defend: goblin cage against a giant, mini P.E.K.K.A or archers against a prince, and so on.
+- Otherwise, wait for 9 elixir and push the weakest tower with a win condition (giant, prince or mini P.E.K.K.A) and a support troop at the bridge.
+- Arrows when 3 or more small enemy troops are grouped.
 
-In the server, you'll find many categories like important information, general chatting, and specific categories for code, stats, and writing projects. There are also channels for introducing yourself, sharing your own projects, suggesting new ideas for the server and for me to post personal updates. It's a discord for mature and chill individuals who enjoy similar interests, in the goal of making a united and friendly community.
+Deck: Archers, Giant, Goblin Cage, Arrows, Prince, Mini P.E.K.K.A, Knight, Minions.
 
-Looking forward to seeing you there, even if it's just to take a quick look !
+## Run it
 
-https://discord.gg/pzd7dJS72t
+Windows only.
 
----
+1. Install the LDPlayer 9 emulator and Clash Royale, and hide LDPlayer's side bar.
+2. Install the libraries:
+   ```sh
+   pip install ultralytics easyocr opencv-python numpy keyboard pyautogui pywin32 pygetwindow dxcam mss
+   ```
+3. Open Clash Royale on the main menu, keep the LDPlayer window open and run `python screen_saver.py`.
+4. When the console says `Ready`, use the number keys with the LDPlayer window in front (top row of an AZERTY keyboard):
 
-### Note (Français)
-Salut toi ! Si tu es intéressé par ce projet ou n'importe quel autre de mes projets, je te conseille de lire ce message :
+| Key | What it does |
+|---|---|
+| 3 | Start a training camp battle and play it to the end |
+| 4 | Play a battle you started yourself (ladder, friendly battle) |
+| 5 | Start or stop saving screenshots, to grow the dataset |
+| 6 | Show the troop detections live |
+| 1 | Quit |
 
-Je suis ravi de t'inviter dans AngelFire's Stuff, mon serveur Discord personnel. Ici, je partage tout type de projets sur lesquels je travaille—programmation, statistiques (j'adore les chiffres, les graphiques, les tableaux, etc.), et des projets d'écriture (alors prépare-toi à bien lire !). Si tu aimes les devlogs, ou juste suivre comment les projets évoluent, tu trouveras plein de choses à explorer ici. Tu peux choisir les sujets qui t'intéressent et sélectionner les rôles pour recevoir des notifications ou accéder à certains salons—rien n'est forcé !
+`yolo_training/` has the scripts I used to train and test the troop model.
 
-Cette communauté est bilingue, accueillant à la fois les anglophones et les francophones. Je fais de mon mieux pour publier les messages importants dans les deux langues, même si parfois il peut y avoir un peu de délai ou des mots laissés en anglais lorsqu'ils sont transparents. Et même si mes projets ne t'intéressent pas, tu es plus que bienvenu de partager tes propres projets, obtenir des retours ou simplement discuter avec d'autres passionnés comme toi. Le but est de rassembler des personnes ayant des intérêts similaires !
-
-Sur le serveur, tu trouveras des catégories pour des informations importantes, des discussions générales, et des catégories spécifiques pour les projets de programmation, de stats, et d'écriture. Il y a aussi des salons pour te présenter, partager tes propres projets, suggérer de nouvelles idées pour le serveur et suivre des actualités sur ma vie. C'est un discord pour des personnes chills et matures qui ont des intérêts similaires, dans le but de faire une communauté unie et conviviale.
-
-Au plaisir de te voir bientôt !
-
-https://discord.gg/pzd7dJS72t
+An unfinished rewrite that talks to the emulator through ADB and scrcpy instead of capturing the window is on the [`scrcpy-refactor`](https://github.com/AngelFireLA/Clash-Royale-AI/tree/scrcpy-refactor) branch.
