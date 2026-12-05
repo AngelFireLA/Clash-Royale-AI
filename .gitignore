@@ -11,3 +11,5 @@ test2.py
 model_artifacts.json
 roboflow_deploy.zip
 state_dict.pt
+/video
+.claude/launch.json
